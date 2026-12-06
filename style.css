@@ -44,6 +44,7 @@ h2 { margin: 24px 0 8px; font-size: 20px; border-bottom: 1px solid var(--border)
 }
 .badge-live { background: #123524; color: var(--pos); }
 .badge-demo { background: #3a2d12; color: #e3b341; }
+.badge-loading { background: var(--panel); color: var(--muted); }
 
 button {
   background: var(--panel);
@@ -55,6 +56,9 @@ button {
   font-size: 14px;
 }
 button:hover { border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: wait; }
+
+tr.dim td { opacity: 0.55; }
 
 table {
   width: 100%;

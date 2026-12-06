@@ -9,9 +9,9 @@
 <body>
 <header>
   <h1>FundingLens</h1>
-  <p class="tagline">FundingLens scans funding rates across Solana perpetual markets, ranks delta-neutral carry opportunities by absolute annualized funding, and flags the risks before you trade.</p>
+  <p class="tagline">FundingLens scans Drift perpetual funding rates on Solana, ranks delta-neutral carry opportunities by their 24-hour average funding, and flags the risks before you trade.</p>
   <div class="status-row">
-    <span id="data-status" class="badge badge-demo">Demo data</span>
+    <span id="data-status" class="badge badge-loading">Loading…</span>
     <span id="last-updated" class="muted"></span>
     <button id="refresh-btn" type="button">Refresh</button>
   </div>
@@ -27,19 +27,20 @@
           <th>Market</th>
           <th>Mark Price (USD)</th>
           <th>Funding Rate (annualized)</th>
-          <th>Open Interest (USD)</th>
-          <th>1h Change (annualized)</th>
+          <th>24h Avg Funding (annualized)</th>
+          <th id="oi-th">Open Interest (USD)</th>
+          <th>1h Change (pts)</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
     </div>
-    <p class="muted small">Funding rates are hourly on Drift and are annualized here as hourly rate × 24 × 365. Positive funding means longs pay shorts.</p>
+    <p class="muted small">Funding rates are hourly on Drift and are annualized here as hourly rate × 24 × 365. Positive funding means longs pay shorts. The 1h change is in percentage points of the annualized rate. The open-interest column appears only when the data source provides it.</p>
   </section>
 
   <section>
     <h2>Carry Opportunities</h2>
-    <p class="muted">Ranked by absolute annualized funding. Each idea is a delta-neutral pair: take the funding-collecting side of the perp and hedge the price exposure with the opposite spot position. Estimated yield is gross funding minus an assumed 0.20% round-trip cost (two perp/spot legs), charged once against the annualized figure — in effect assuming a one-year hold, so a shorter hold dilutes the yield more. It does not include spot borrow costs or slippage.</p>
+    <p class="muted">Ranked by absolute 24-hour average annualized funding — a single hourly print is noisy and often reverses, so the average decides the ranking and the estimated yield; the latest print is shown in the market table above. Each idea is a delta-neutral pair: take the funding-collecting side of the perp and hedge the price exposure with the opposite spot position. Estimated yield is gross funding minus an assumed 0.20% round-trip cost (two perp/spot legs), charged once against the annualized figure — in effect assuming a one-year hold, so a shorter hold dilutes the yield more. It does not include spot borrow costs or slippage.</p>
     <div class="table-scroll">
     <table id="opp-table">
       <thead>
@@ -47,6 +48,7 @@
           <th>#</th>
           <th>Market</th>
           <th>Direction</th>
+          <th>24h Avg Funding (annualized)</th>
           <th>Est. Annualized Yield</th>
           <th>Risk Flags</th>
         </tr>
