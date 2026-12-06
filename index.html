@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>FundingLens</h1>
-  <p class="tagline">FundingLens scans funding rates across Solana perpetual markets, ranks delta-neutral carry opportunities by spread, and flags the risks before you trade.</p>
+  <p class="tagline">FundingLens scans funding rates across Solana perpetual markets, ranks delta-neutral carry opportunities by absolute annualized funding, and flags the risks before you trade.</p>
   <div class="status-row">
     <span id="data-status" class="badge badge-demo">Demo data</span>
     <span id="last-updated" class="muted"></span>
@@ -20,6 +20,7 @@
 <main>
   <section>
     <h2>Markets</h2>
+    <div class="table-scroll">
     <table id="market-table">
       <thead>
         <tr>
@@ -27,17 +28,19 @@
           <th>Mark Price (USD)</th>
           <th>Funding Rate (annualized)</th>
           <th>Open Interest (USD)</th>
-          <th>1h Funding Change</th>
+          <th>1h Change (annualized)</th>
         </tr>
       </thead>
       <tbody></tbody>
     </table>
+    </div>
     <p class="muted small">Funding rates are hourly on Drift and are annualized here as hourly rate × 24 × 365. Positive funding means longs pay shorts.</p>
   </section>
 
   <section>
     <h2>Carry Opportunities</h2>
-    <p class="muted">Ranked by absolute annualized funding. Each idea is a delta-neutral pair: take the funding-collecting side of the perp and hedge the price exposure with the opposite spot position. Estimated yield is gross funding minus an assumed 0.20% round-trip cost (two perp/spot legs); it does not include spot borrow costs or slippage.</p>
+    <p class="muted">Ranked by absolute annualized funding. Each idea is a delta-neutral pair: take the funding-collecting side of the perp and hedge the price exposure with the opposite spot position. Estimated yield is gross funding minus an assumed 0.20% round-trip cost (two perp/spot legs), charged once against the annualized figure — in effect assuming a one-year hold, so a shorter hold dilutes the yield more. It does not include spot borrow costs or slippage.</p>
+    <div class="table-scroll">
     <table id="opp-table">
       <thead>
         <tr>
@@ -50,6 +53,7 @@
       </thead>
       <tbody></tbody>
     </table>
+    </div>
   </section>
 
   <section>

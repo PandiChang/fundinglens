@@ -41,18 +41,20 @@ function annualizedPct(hourlyRatePct) {
 }
 
 function fmtPct(x, digits) {
+  if (typeof x !== 'number' || !isFinite(x)) return 'n/a';
   var sign = x > 0 ? '+' : '';
   return sign + x.toFixed(digits) + '%';
 }
 
 function fmtUsd(x) {
-  if (x === null || x === undefined) return 'n/a';
+  if (typeof x !== 'number' || !isFinite(x)) return 'n/a';
   if (x >= 1e6) return '$' + (x / 1e6).toFixed(1) + 'M';
   if (x >= 1e3) return '$' + (x / 1e3).toFixed(1) + 'K';
   return '$' + x.toFixed(2);
 }
 
 function fmtPrice(x) {
+  if (typeof x !== 'number' || !isFinite(x)) return 'n/a';
   if (x >= 1000) return x.toLocaleString('en-US', { maximumFractionDigits: 0 });
   if (x >= 1) return x.toFixed(3);
   return x.toFixed(4);
@@ -63,7 +65,7 @@ function riskFlags(m) {
   var ann = Math.abs(annualizedPct(m.hourlyRatePct));
   if (ann > 150) flags.push('High reversal risk: extreme funding rarely persists');
   else if (ann > 60) flags.push('Elevated reversal risk');
-  if (m.oiUsd !== null && m.oiUsd < 5000000) flags.push('Thin liquidity (low open interest)');
+  if (m.oiUsd != null && m.oiUsd < 5000000) flags.push('Thin liquidity (low open interest)');
   if (Math.abs(m.hourlyRatePct - m.prevHourlyRatePct) > 0.005) flags.push('Rate moving fast in the last hour');
   flags.push('Basis risk on the spot hedge');
   return flags;
@@ -97,17 +99,22 @@ function render(markets, isLive) {
   otbody.innerHTML = '';
   opps.forEach(function (m, i) {
     var gross = Math.abs(annualizedPct(m.hourlyRatePct));
-    // One-off entry cost shown as a simple deduction; no holding period assumed.
+    // The round-trip cost is one-off; deducting it once from the annualized
+    // figure implicitly assumes a one-year hold (stated in the page copy).
     var net = gross - ROUND_TRIP_COST_PCT;
-    var direction = m.hourlyRatePct >= 0
-      ? 'Short perp / long spot (collect funding from longs)'
-      : 'Long perp / short spot (collect funding from shorts)';
+    var direction = !isFinite(m.hourlyRatePct)
+      ? 'Direction unavailable — funding data missing'
+      : m.hourlyRatePct > 0
+        ? 'Short perp / long spot (collect funding from longs)'
+        : m.hourlyRatePct < 0
+          ? 'Long perp / short spot (collect funding from shorts)'
+          : 'No carry — funding is zero, neither side collects';
     var tr = document.createElement('tr');
     tr.innerHTML =
       '<td>' + (i + 1) + '</td>' +
       '<td>' + m.symbol + '</td>' +
       '<td>' + direction + '</td>' +
-      '<td class="pos">' + fmtPct(net, 1) + ' gross ' + fmtPct(gross, 1) + '</td>' +
+      '<td class="' + (net >= 0 ? 'pos' : 'neg') + '">' + fmtPct(net, 1) + ' gross ' + fmtPct(gross, 1) + '</td>' +
       '<td>' + riskFlags(m).join('; ') + '</td>';
     otbody.appendChild(tr);
   });
@@ -129,7 +136,8 @@ function parseMarket(symbol, data) {
   var records = data && (data.records || data.fundingRates || data);
   if (!Array.isArray(records) || records.length === 0) return null;
   var latest = records[records.length - 1];
-  var prev = records.length > 1 ? records[records.length - 2] : latest;
+  if (!latest) return null;
+  var prev = records.length > 1 && records[records.length - 2] ? records[records.length - 2] : latest;
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
   var fr = num(latest.fundingRate), twap = num(latest.oraclePriceTwap);
   var pfr = num(prev.fundingRate), ptwap = num(prev.oraclePriceTwap);
@@ -139,8 +147,11 @@ function parseMarket(symbol, data) {
   var prevHourlyPct = (pfr !== null && ptwap) ? (pfr / ptwap) * 100 : hourlyPct;
   // Sanity: hourly funding beyond +/-1% is not plausible for these markets.
   if (Math.abs(hourlyPct) > 1 || Math.abs(prevHourlyPct) > 1) return null;
-  // Prices in the feed are scaled by 1e6.
-  var markPrice = mark > 1e6 ? mark / 1e6 : mark;
+  // Prices in the feed are scaled by 1e6, so always unscale: a bare
+  // threshold test breaks sub-$1 markets (e.g. a $0.1642 price arrives as
+  // 164200, which is below 1e6 and would otherwise be shown 1e6x too large).
+  var markPrice = mark / 1e6;
+  if (!(markPrice > 0)) return null;
   return {
     symbol: symbol + '-PERP',
     markPrice: markPrice,

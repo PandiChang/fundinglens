@@ -75,6 +75,9 @@ tr:last-child td { border-bottom: none; }
 
 .risks li { margin-bottom: 6px; }
 
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll table { min-width: 560px; }
+
 @media (max-width: 640px) {
   table { font-size: 12px; }
   th, td { padding: 6px; }
