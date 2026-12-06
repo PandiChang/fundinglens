@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FundingLens — Solana Perp Funding Rate Scanner</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>FundingLens</h1>
+  <p class="tagline">FundingLens scans funding rates across Solana perpetual markets, ranks delta-neutral carry opportunities by spread, and flags the risks before you trade.</p>
+  <div class="status-row">
+    <span id="data-status" class="badge badge-demo">Demo data</span>
+    <span id="last-updated" class="muted"></span>
+    <button id="refresh-btn" type="button">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>Markets</h2>
+    <table id="market-table">
+      <thead>
+        <tr>
+          <th>Market</th>
+          <th>Mark Price (USD)</th>
+          <th>Funding Rate (annualized)</th>
+          <th>Open Interest (USD)</th>
+          <th>1h Funding Change</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <p class="muted small">Funding rates are hourly on Drift and are annualized here as hourly rate × 24 × 365. Positive funding means longs pay shorts.</p>
+  </section>
+
+  <section>
+    <h2>Carry Opportunities</h2>
+    <p class="muted">Ranked by absolute annualized funding. Each idea is a delta-neutral pair: take the funding-collecting side of the perp and hedge the price exposure with the opposite spot position. Estimated yield is gross funding minus an assumed 0.20% round-trip cost (two perp/spot legs); it does not include spot borrow costs or slippage.</p>
+    <table id="opp-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Market</th>
+          <th>Direction</th>
+          <th>Est. Annualized Yield</th>
+          <th>Risk Flags</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Risk Notes</h2>
+    <ul class="risks">
+      <li><strong>Funding reversal:</strong> funding flips sign quickly in volatile markets; a rate that looks rich now can be gone or negative within an hour.</li>
+      <li><strong>Liquidity:</strong> thin open interest means wider spreads and worse fills on both legs; size accordingly.</li>
+      <li><strong>Basis risk:</strong> the perp mark price and the spot hedge can diverge, so a "neutral" pair still carries mark-to-market P&amp;L.</li>
+      <li><strong>Execution risk:</strong> the two legs are placed separately; price can move between them.</li>
+    </ul>
+    <p class="muted small">FundingLens is an information tool. It does not execute trades, hold funds, or give financial advice.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="muted small">Data source: Drift public data API (data.api.drift.trade) when reachable; otherwise the page runs on clearly-labeled built-in sample data. Built for the Solana Perps &amp; Prediction Markets Hackathon.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
