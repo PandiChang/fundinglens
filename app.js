@@ -57,6 +57,13 @@ function fmtPct(x, digits) {
   return sign + x.toFixed(digits) + '%';
 }
 
+// A difference of two percentages is percentage points, not a percent.
+function fmtPts(x, digits) {
+  if (typeof x !== 'number' || !isFinite(x)) return 'n/a';
+  var sign = x > 0 ? '+' : '';
+  return sign + x.toFixed(digits) + ' pts';
+}
+
 function fmtUsd(x) {
   if (typeof x !== 'number' || !isFinite(x)) return 'n/a';
   if (x >= 1e6) return '$' + (x / 1e6).toFixed(1) + 'M';
@@ -133,7 +140,7 @@ function render(markets, mode, dataTs) {
       '<td class="' + (m.hourlyRatePct >= 0 ? 'pos' : 'neg') + '">' + fmtPct(annualizedPct(m.hourlyRatePct), 1) + '</td>' +
       '<td>' + fmtPct(m.avg24hRatePct != null ? annualizedPct(m.avg24hRatePct) : null, 1) + '</td>' +
       (showOi ? '<td>' + fmtUsd(m.oiUsd) + '</td>' : '') +
-      '<td' + (change === null ? '' : ' class="' + (change >= 0 ? 'pos' : 'neg') + '"') + '>' + fmtPct(change, 1) + '</td>';
+      '<td' + (change === null ? '' : ' class="' + (change >= 0 ? 'pos' : 'neg') + '"') + '>' + fmtPts(change, 1) + '</td>';
     mtbody.appendChild(tr);
   });
 
