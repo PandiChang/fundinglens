@@ -1,6 +1,6 @@
 # FundingLens
 
-**FundingLens scans funding rates across Solana perpetual markets, ranks delta-neutral carry opportunities by spread, and flags the risks before you trade.**
+**FundingLens scans funding rates across Solana perpetual markets, ranks delta-neutral carry opportunities by absolute annualized funding, and flags the risks before you trade.**
 
 ## The problem
 
@@ -9,7 +9,7 @@ Funding rates on Solana perps change every hour and differ widely between market
 ## What it does
 
 - **Market table** — for each tracked perp market: mark price, funding rate (annualized), open interest, and the 1-hour change in funding.
-- **Carry opportunity ranking** — markets sorted by absolute annualized funding. For each one it states the delta-neutral direction (short perp / long spot when funding is positive, long perp / short spot when negative), an estimated annualized yield net of an assumed 0.20% round-trip cost, and per-market risk flags.
+- **Carry opportunity ranking** — markets sorted by absolute annualized funding. For each one it states the delta-neutral direction (short perp / long spot when funding is positive, long perp / short spot when negative), an estimated annualized yield net of an assumed 0.20% round-trip cost (the one-off cost is charged once against the annualized figure, i.e. assuming a one-year hold), and per-market risk flags.
 - **Risk notes** — funding reversal, liquidity, basis, and execution risks are spelled out next to the numbers, not buried in fine print.
 
 FundingLens is a read-only information tool: it does not execute trades, connect to a wallet, or hold funds.
